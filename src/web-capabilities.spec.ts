@@ -174,6 +174,116 @@ describe('WebCapabilities', () => {
       }
     );
   });
+
+  describe('supportsSFrameTransform', () => {
+    const globalNames = [
+      'RTCRtpSFrameEncryptor',
+      'RTCRtpSFrameDecryptor',
+      'RTCRtpSender',
+      'RTCRtpReceiver',
+    ];
+
+    afterEach(() => {
+      globalNames.forEach((name) => {
+        delete (window as unknown as Record<string, unknown>)[name];
+      });
+    });
+
+    /**
+     * Defines a mock constructor on the window.
+     *
+     * @param name - The name of the global.
+     * @param prototype - The prototype of the mock constructor.
+     */
+    const defineConstructor = (name: string, prototype: object = {}) => {
+      /**
+       * Mock constructor for testing.
+       */
+      // eslint-disable-next-line @typescript-eslint/no-empty-function
+      const MockConstructor = function MockConstructor() {};
+      MockConstructor.prototype = prototype;
+      Object.defineProperty(window, name, {
+        writable: true,
+        configurable: true,
+        value: MockConstructor,
+      });
+    };
+
+    /**
+     * Sets up the window with the SFrame and transform globals.
+     *
+     * @param options - Which globals exist.
+     * @param options.hasEncryptor - Whether RTCRtpSFrameEncryptor exists.
+     * @param options.hasDecryptor - Whether RTCRtpSFrameDecryptor exists.
+     * @param options.hasSenderTransform - Whether RTCRtpSender.prototype has transform.
+     * @param options.hasReceiverTransform - Whether RTCRtpReceiver.prototype has transform.
+     */
+    const setupWindow = ({
+      hasEncryptor,
+      hasDecryptor,
+      hasSenderTransform,
+      hasReceiverTransform,
+    }: {
+      hasEncryptor: boolean;
+      hasDecryptor: boolean;
+      hasSenderTransform: boolean;
+      hasReceiverTransform: boolean;
+    }) => {
+      if (hasEncryptor) {
+        defineConstructor('RTCRtpSFrameEncryptor');
+      }
+
+      if (hasDecryptor) {
+        defineConstructor('RTCRtpSFrameDecryptor');
+      }
+
+      defineConstructor('RTCRtpSender', hasSenderTransform ? { transform: null } : {});
+      defineConstructor('RTCRtpReceiver', hasReceiverTransform ? { transform: null } : {});
+    };
+
+    it.each`
+      hasEncryptor | hasDecryptor | hasSenderTransform | hasReceiverTransform | expected                       | description
+      ${true}      | ${true}      | ${true}            | ${true}              | ${CapabilityState.CAPABLE}     | ${'all required features are present'}
+      ${false}     | ${true}      | ${true}            | ${true}              | ${CapabilityState.NOT_CAPABLE} | ${'RTCRtpSFrameEncryptor is missing'}
+      ${true}      | ${false}     | ${true}            | ${true}              | ${CapabilityState.NOT_CAPABLE} | ${'RTCRtpSFrameDecryptor is missing'}
+      ${true}      | ${true}      | ${false}           | ${true}              | ${CapabilityState.NOT_CAPABLE} | ${'RTCRtpSender.prototype.transform is missing'}
+      ${true}      | ${true}      | ${true}            | ${false}             | ${CapabilityState.NOT_CAPABLE} | ${'RTCRtpReceiver.prototype.transform is missing'}
+      ${false}     | ${false}     | ${false}           | ${false}             | ${CapabilityState.NOT_CAPABLE} | ${'all features are missing'}
+    `(
+      'should return $expected when $description',
+      ({ hasEncryptor, hasDecryptor, hasSenderTransform, hasReceiverTransform, expected }) => {
+        expect.assertions(1);
+
+        setupWindow({ hasEncryptor, hasDecryptor, hasSenderTransform, hasReceiverTransform });
+
+        expect(WebCapabilities.supportsSFrameTransform()).toBe(expected);
+      }
+    );
+
+    it('should return NOT_CAPABLE when RTCRtpSender and RTCRtpReceiver are missing', () => {
+      expect.assertions(1);
+
+      defineConstructor('RTCRtpSFrameEncryptor');
+      defineConstructor('RTCRtpSFrameDecryptor');
+
+      expect(WebCapabilities.supportsSFrameTransform()).toBe(CapabilityState.NOT_CAPABLE);
+    });
+
+    it('should not require RTCRtpScriptTransform', () => {
+      expect.assertions(2);
+
+      setupWindow({
+        hasEncryptor: true,
+        hasDecryptor: true,
+        hasSenderTransform: true,
+        hasReceiverTransform: true,
+      });
+
+      expect(WebCapabilities.supportsEncodedStreamTransforms()).toBe(CapabilityState.NOT_CAPABLE);
+      expect(WebCapabilities.supportsSFrameTransform()).toBe(CapabilityState.CAPABLE);
+    });
+  });
+
   describe('isCapableOfReceivingVideoCodec', () => {
     afterEach(() => {
       // Clean up window modifications
