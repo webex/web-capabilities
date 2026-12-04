@@ -113,13 +113,42 @@ export class WebCapabilities {
    */
   static supportsEncodedStreamTransforms(): CapabilityState {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (window as any).RTCRtpScriptTransform &&
-      window.RTCRtpSender &&
-      'transform' in RTCRtpSender.prototype &&
-      window.RTCRtpReceiver &&
-      'transform' in RTCRtpReceiver.prototype
+    return (window as any).RTCRtpScriptTransform && WebCapabilities.supportsTransformAttribute()
       ? CapabilityState.CAPABLE
       : CapabilityState.NOT_CAPABLE;
+  }
+
+  /**
+   * Checks whether the browser supports the SFrame transforms, RTCRtpSFrameEncryptor and
+   * RTCRtpSFrameDecryptor, which encrypt and decrypt media without a script transform.
+   *
+   * @see https://w3c.github.io/webrtc-encoded-transform/#sframe
+   * @returns A {@link CapabilityState}.
+   */
+  static supportsSFrameTransform(): CapabilityState {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const { RTCRtpSFrameEncryptor, RTCRtpSFrameDecryptor } = window as any;
+
+    return typeof RTCRtpSFrameEncryptor === 'function' &&
+      typeof RTCRtpSFrameDecryptor === 'function' &&
+      WebCapabilities.supportsTransformAttribute()
+      ? CapabilityState.CAPABLE
+      : CapabilityState.NOT_CAPABLE;
+  }
+
+  /**
+   * Checks whether senders and receivers have the transform attribute, which both script and
+   * SFrame transforms are attached through.
+   *
+   * @returns True if both RTCRtpSender and RTCRtpReceiver have the transform attribute.
+   */
+  private static supportsTransformAttribute(): boolean {
+    return Boolean(
+      window.RTCRtpSender &&
+        'transform' in RTCRtpSender.prototype &&
+        window.RTCRtpReceiver &&
+        'transform' in RTCRtpReceiver.prototype
+    );
   }
 
   /**
