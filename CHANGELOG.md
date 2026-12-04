@@ -1,3 +1,10 @@
+# [1.14.0](https://github.com/webex/web-capabilities/compare/v1.13.1...v1.14.0) (2026-12-04)
+
+
+### Features
+
+* add a check for SFrame transform support ([#24](https://github.com/webex/web-capabilities/issues/24)) ([a4ca877](https://github.com/webex/web-capabilities/commit/a4ca877a96c7029c52d97891128131b08ce90498))
+
 ## [1.13.1](https://github.com/webex/web-capabilities/compare/v1.13.0...v1.13.1) (2026-09-03)
 
 
