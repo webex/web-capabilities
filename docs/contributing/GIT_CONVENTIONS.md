@@ -10,33 +10,14 @@ The repository does not currently enforce a branch-name format. Existing remote 
 - Prefer `<username>/<short-description>` for contributor branches.
 - Keep names lowercase, short, and hyphen-separated.
 - Describe the change rather than copying a long issue title.
+- Push changes from a feature branch and merge them through a pull request. Do not push directly to
+  `main`.
 
 Example:
 
 ```text
 developer/wasm-probe-thresholds
 ```
-
-## Push safety
-
-Never push directly to `main`. Push a feature branch and merge it through a pull request.
-
-Create a feature branch from the latest remote `main` without making `origin/main` its upstream:
-
-```bash
-git fetch origin main
-git switch --no-track -c <username>/<short-description> origin/main
-```
-
-Before the first push, run `git branch -vv` and confirm the feature branch does not track
-`origin/main`. Then create the matching remote branch:
-
-```bash
-git push -u origin HEAD
-```
-
-The local pre-push hook rejects direct pushes to `main`. Do not bypass it. Repository branch
-protection remains the authoritative server-side control.
 
 ## Commit messages
 
