@@ -199,4 +199,16 @@ export class WebCapabilities {
       ? CapabilityState.CAPABLE
       : CapabilityState.NOT_CAPABLE;
   }
+
+  /**
+   * Checks whether the browser supports RTCRtpEncodingParameters.scaleResolutionDownTo.
+   *
+   * @returns A {@link CapabilityState}.
+   */
+  static supportsScaleResolutionDownTo(): CapabilityState {
+    return (BrowserInfo.isChrome() || BrowserInfo.isEdge()) &&
+      BrowserInfo.isVersionGreaterThanOrEqualTo('131')
+      ? CapabilityState.CAPABLE
+      : CapabilityState.NOT_CAPABLE;
+  }
 }

@@ -3,10 +3,34 @@ import { CpuInfo } from './cpu-info';
 import { CapabilityState, WebCapabilities } from './web-capabilities';
 
 /**
- * Mock the CPU information of the machine.
+ * Mocks the browser and whether it meets the requested version boundary.
  *
- * @param cpuInfo - The {@link CpuInfo} to mock.
+ * @param options - Browser information to mock.
+ * @param options.chrome - Whether the browser is Chrome.
+ * @param options.edge - Whether the browser is Edge.
+ * @param options.firefox - Whether the browser is Firefox.
+ * @param options.safari - Whether the browser is Safari.
+ * @param options.isSupportedVersion - Whether the browser meets the requested version boundary.
  */
+const mockBrowser = ({
+  chrome = false,
+  edge = false,
+  firefox = false,
+  safari = false,
+  isSupportedVersion = false,
+}: {
+  chrome?: boolean;
+  edge?: boolean;
+  firefox?: boolean;
+  safari?: boolean;
+  isSupportedVersion?: boolean;
+}) => {
+  jest.spyOn(BrowserInfo, 'isChrome').mockReturnValue(chrome);
+  jest.spyOn(BrowserInfo, 'isEdge').mockReturnValue(edge);
+  jest.spyOn(BrowserInfo, 'isFirefox').mockReturnValue(firefox);
+  jest.spyOn(BrowserInfo, 'isSafari').mockReturnValue(safari);
+  jest.spyOn(BrowserInfo, 'isVersionGreaterThanOrEqualTo').mockReturnValue(isSupportedVersion);
+};
 
 describe('WebCapabilities', () => {
   it('should get correct capabilities for a machine with unknown CPU information', () => {
@@ -431,50 +455,6 @@ describe('WebCapabilities', () => {
   });
 
   describe('supportsEncodingCodec', () => {
-    let isChromeSpy: jest.SpyInstance;
-    let isEdgeSpy: jest.SpyInstance;
-    let isFirefoxSpy: jest.SpyInstance;
-    let isSafariSpy: jest.SpyInstance;
-    let isVersionGreaterThanOrEqualToSpy: jest.SpyInstance;
-
-    /**
-     * Helper function to mock browser information.
-     *
-     * @param options - Configuration for mocking browser info.
-     * @param options.chrome - Whether to mock Chrome browser.
-     * @param options.edge - Whether to mock Edge browser.
-     * @param options.firefox - Whether to mock Firefox browser.
-     * @param options.safari - Whether to mock Safari browser.
-     * @param options.isSupportedVersion - Whether the version check should return true.
-     */
-    const mockBrowser = ({
-      chrome = false,
-      edge = false,
-      firefox = false,
-      safari = false,
-      isSupportedVersion = false,
-    }: {
-      chrome?: boolean;
-      edge?: boolean;
-      firefox?: boolean;
-      safari?: boolean;
-      isSupportedVersion?: boolean;
-    }) => {
-      isChromeSpy.mockReturnValue(chrome);
-      isEdgeSpy.mockReturnValue(edge);
-      isFirefoxSpy.mockReturnValue(firefox);
-      isSafariSpy.mockReturnValue(safari);
-      isVersionGreaterThanOrEqualToSpy.mockReturnValue(isSupportedVersion);
-    };
-
-    beforeEach(() => {
-      isChromeSpy = jest.spyOn(BrowserInfo, 'isChrome');
-      isEdgeSpy = jest.spyOn(BrowserInfo, 'isEdge');
-      isFirefoxSpy = jest.spyOn(BrowserInfo, 'isFirefox');
-      isSafariSpy = jest.spyOn(BrowserInfo, 'isSafari');
-      isVersionGreaterThanOrEqualToSpy = jest.spyOn(BrowserInfo, 'isVersionGreaterThanOrEqualTo');
-    });
-
     afterEach(() => {
       jest.restoreAllMocks();
     });
@@ -595,6 +575,77 @@ describe('WebCapabilities', () => {
 
         expect(WebCapabilities.supportsEncodingCodec()).toBe(CapabilityState.NOT_CAPABLE);
       });
+    });
+  });
+
+  describe('supportsScaleResolutionDownTo', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('should return CAPABLE for Chrome 131', () => {
+      expect.hasAssertions();
+      mockBrowser({ chrome: true, isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.CAPABLE);
+      expect(BrowserInfo.isVersionGreaterThanOrEqualTo).toHaveBeenCalledWith('131');
+    });
+
+    it('should return CAPABLE for Chrome newer than 131', () => {
+      expect.hasAssertions();
+      mockBrowser({ chrome: true, isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.CAPABLE);
+    });
+
+    it('should return NOT_CAPABLE for Chrome older than 131', () => {
+      expect.hasAssertions();
+      mockBrowser({ chrome: true, isSupportedVersion: false });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.NOT_CAPABLE);
+    });
+
+    it('should return CAPABLE for Edge 131', () => {
+      expect.hasAssertions();
+      mockBrowser({ edge: true, isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.CAPABLE);
+      expect(BrowserInfo.isVersionGreaterThanOrEqualTo).toHaveBeenCalledWith('131');
+    });
+
+    it('should return CAPABLE for Edge newer than 131', () => {
+      expect.hasAssertions();
+      mockBrowser({ edge: true, isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.CAPABLE);
+    });
+
+    it('should return NOT_CAPABLE for Edge older than 131', () => {
+      expect.hasAssertions();
+      mockBrowser({ edge: true, isSupportedVersion: false });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.NOT_CAPABLE);
+    });
+
+    it('should return NOT_CAPABLE for Safari', () => {
+      expect.hasAssertions();
+      mockBrowser({ safari: true, isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.NOT_CAPABLE);
+    });
+
+    it('should return NOT_CAPABLE for Firefox', () => {
+      expect.hasAssertions();
+      mockBrowser({ firefox: true, isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.NOT_CAPABLE);
+    });
+
+    it('should return NOT_CAPABLE for an unknown browser', () => {
+      expect.hasAssertions();
+      mockBrowser({ isSupportedVersion: true });
+
+      expect(WebCapabilities.supportsScaleResolutionDownTo()).toBe(CapabilityState.NOT_CAPABLE);
     });
   });
 });
