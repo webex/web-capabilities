@@ -34,9 +34,9 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
   reaching npm.
 - Conventional Commits on `main` determine whether semantic-release publishes and which version increment applies.
 - The release configuration publishes to the public npm registry and commits configured release assets, including maintained files under `docs/` when present.
-- `@semantic-release/git` pushes generated release assets back to `main`, so branch protection must
-  grant a pull-request bypass only to the dedicated release automation identity. Human users and
-  other workflows must not receive that bypass.
+- During a release, semantic-release commits `CHANGELOG.md`, `package.json`, and `yarn.lock`
+  directly to `main`. Branch protection must allow this push only for the release automation. All
+  other changes must use pull requests.
 - Treat changes to capability outcomes, probe classification, `src/index.ts`, exported signatures, entry points, declarations, or runtime dependencies as compatibility-sensitive.
 
 ## Failure triage and safety
