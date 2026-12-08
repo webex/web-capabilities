@@ -31,15 +31,6 @@ Use [README.md](README.md) for package usage and [docs/knowledge-base/README.md]
 - Stage only files changed for the current task.
 - Before committing, inspect `git status` and the staged diff for secrets, keys, certificates, local paths, generated output, or unrelated changes.
 
-### Branch and push safety
-
-- Create feature branches without inheriting `origin/main` as their upstream:
-  `git switch --no-track -c <username>/<topic> origin/main`.
-- Before the first push, inspect `git branch -vv` and confirm the feature branch does not track
-  `origin/main`.
-- Set the matching remote feature branch on the first push with `git push -u origin HEAD`.
-- Do not bypass the pre-push hook. Release automation is the only direct-push exception.
-
 ### Knowledge base
 
 The curated knowledge base under `docs/knowledge-base/` documents architecture and delivery behavior for maintainers and agents.

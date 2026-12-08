@@ -12,8 +12,6 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
 - Pull requests install with `yarn install --frozen-lockfile`, then run `yarn test:lint`,
   `yarn test:prettier`, `yarn test:spelling`, `yarn transpile:validate`, `yarn build`, and
   `yarn test:coverage`.
-- Keep frozen-lockfile installation so CI fails instead of resolving uncommitted dependency
-  changes or rewriting `yarn.lock`.
 - The aggregate `yarn test` command does not include `yarn transpile:validate`.
 - Do not claim a check is CI-enforced unless the workflow invokes it.
 
@@ -30,13 +28,8 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
 ## Release
 
 - Pushes to `main` repeat the pull-request validation commands before invoking semantic-release.
-  This validates the exact commit being published and prevents a bypassed pull-request check from
-  reaching npm.
 - Conventional Commits on `main` determine whether semantic-release publishes and which version increment applies.
 - The release configuration publishes to the public npm registry and commits configured release assets, including maintained files under `docs/` when present.
-- During a release, semantic-release commits `CHANGELOG.md`, `package.json`, and `yarn.lock`
-  directly to `main`. Branch protection must allow this push only for the release automation. All
-  other changes must use pull requests.
 - Treat changes to capability outcomes, probe classification, `src/index.ts`, exported signatures, entry points, declarations, or runtime dependencies as compatibility-sensitive.
 
 ## Failure triage and safety
