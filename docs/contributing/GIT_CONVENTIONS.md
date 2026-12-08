@@ -10,8 +10,6 @@ The repository does not currently enforce a branch-name format. Existing remote 
 - Prefer `<username>/<short-description>` for contributor branches.
 - Keep names lowercase, short, and hyphen-separated.
 - Describe the change rather than copying a long issue title.
-- Push changes from a feature branch and merge them through a pull request. Do not push directly to
-  `main`.
 
 Example:
 
