@@ -23,12 +23,22 @@ Use [README.md](README.md) for package usage and [docs/knowledge-base/README.md]
 3. Never commit secrets, credentials, private keys, certificate material, or decrypted `.env` content.
 4. Do not add absolute local paths to committed files.
 5. Create commits or push changes only when the user explicitly asks.
+6. Never push directly to `main`. Push a feature branch and merge it through a pull request.
 
 ### Committing files
 
 - Stage explicit paths only. Do not use `git add .` or `git add -A`.
 - Stage only files changed for the current task.
 - Before committing, inspect `git status` and the staged diff for secrets, keys, certificates, local paths, generated output, or unrelated changes.
+
+### Branch and push safety
+
+- Create feature branches without inheriting `origin/main` as their upstream:
+  `git switch --no-track -c <username>/<topic> origin/main`.
+- Before the first push, inspect `git branch -vv` and confirm the feature branch does not track
+  `origin/main`.
+- Set the matching remote feature branch on the first push with `git push -u origin HEAD`.
+- Do not bypass the pre-push hook. Release automation is the only direct-push exception.
 
 ### Knowledge base
 
@@ -145,9 +155,11 @@ Path-scoped detail lives in [.github/instructions/code-review.instructions.md](.
 
 ## CI/CD
 
-- Pull requests install with Yarn, then run `yarn test:lint`, `yarn test:prettier`, `yarn test:spelling`, `yarn transpile:validate`, `yarn build`, and `yarn test:coverage` in GitHub Actions.
+- Pull requests install with `yarn install --frozen-lockfile`, then run `yarn test:lint`,
+  `yarn test:prettier`, `yarn test:spelling`, `yarn transpile:validate`, `yarn build`, and
+  `yarn test:coverage` in GitHub Actions.
 - The aggregate `yarn test` command does not include `yarn transpile:validate`.
-- Pushes to `main` install dependencies, run `yarn build`, and invoke semantic-release.
+- Pushes to `main` repeat the pull-request validation commands before invoking semantic-release.
 - semantic-release analyzes Conventional Commits, publishes the public npm package, updates the changelog and package metadata, and commits configured release assets.
 - Do not run semantic-release or publish locally unless the user explicitly requests a coordinated release.
 

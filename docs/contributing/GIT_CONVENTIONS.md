@@ -17,6 +17,27 @@ Example:
 developer/wasm-probe-thresholds
 ```
 
+## Push safety
+
+Never push directly to `main`. Push a feature branch and merge it through a pull request.
+
+Create a feature branch from the latest remote `main` without making `origin/main` its upstream:
+
+```bash
+git fetch origin main
+git switch --no-track -c <username>/<short-description> origin/main
+```
+
+Before the first push, run `git branch -vv` and confirm the feature branch does not track
+`origin/main`. Then create the matching remote branch:
+
+```bash
+git push -u origin HEAD
+```
+
+The local pre-push hook rejects direct pushes to `main`. Do not bypass it. Repository branch
+protection remains the authoritative server-side control.
+
 ## Commit messages
 
 Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). The local Husky commit-message hook runs commitlint with the conventional configuration, and semantic-release analyzes commits that reach `main`.

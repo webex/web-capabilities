@@ -1,5 +1,9 @@
 name: pull-request-checks
 on: [pull_request]
+
+permissions:
+  contents: read
+
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -8,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v3
         with:
           node-version: 22
-      - run: yarn install
+      - run: yarn install --frozen-lockfile
       - run: yarn test:lint
       - run: yarn test:prettier
       - run: yarn test:spelling
