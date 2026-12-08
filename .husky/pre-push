@@ -1,11 +1,6 @@
 #!/bin/sh
 . "$(dirname "$0")/_/husky.sh"
 
-# semantic-release pushes generated release assets back to main from GitHub Actions.
-if [ "${GITHUB_ACTIONS:-false}" = "true" ]; then
-  exit 0
-fi
-
 while read -r _local_ref _local_sha remote_ref _remote_sha; do
   if [ "$remote_ref" = "refs/heads/main" ]; then
     echo "Direct pushes to main are not allowed. Push a feature branch and open a PR." >&2
