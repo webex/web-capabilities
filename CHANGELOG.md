@@ -1,3 +1,10 @@
+## [1.14.1](https://github.com/webex/web-capabilities/compare/v1.14.0...v1.14.1) (2026-12-08)
+
+
+### Bug Fixes
+
+*  add new supportsScaleResolutionDownTo to WebCapabilities ([b8885d4](https://github.com/webex/web-capabilities/commit/b8885d4037ac28dc5248f0fa15b772519b1583b4))
+
 # [1.14.0](https://github.com/webex/web-capabilities/compare/v1.13.1...v1.14.0) (2026-12-04)
 
 
