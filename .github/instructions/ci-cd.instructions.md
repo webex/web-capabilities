@@ -9,7 +9,9 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
 ## Pull-request checks
 
 - Read `.github/workflows/pull-request-checks.yml` before changing or describing CI.
-- Pull requests install with Yarn, then run `yarn test:lint`, `yarn test:prettier`, `yarn test:spelling`, `yarn transpile:validate`, `yarn build`, and `yarn test:coverage`.
+- Pull requests install with `yarn install --frozen-lockfile`, then run `yarn test:lint`,
+  `yarn test:prettier`, `yarn test:spelling`, `yarn transpile:validate`, `yarn build`, and
+  `yarn test:coverage`.
 - The aggregate `yarn test` command does not include `yarn transpile:validate`.
 - Do not claim a check is CI-enforced unless the workflow invokes it.
 
@@ -25,10 +27,9 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
 
 ## Release
 
-- Pushes to `main` install with Yarn, run `yarn build`, and invoke semantic-release.
+- Pushes to `main` repeat the pull-request validation commands before invoking semantic-release.
 - Conventional Commits on `main` determine whether semantic-release publishes and which version increment applies.
 - The release configuration publishes to the public npm registry and commits configured release assets, including maintained files under `docs/` when present.
-- The current release workflow builds but does not run tests.
 - Treat changes to capability outcomes, probe classification, `src/index.ts`, exported signatures, entry points, declarations, or runtime dependencies as compatibility-sensitive.
 
 ## Failure triage and safety
