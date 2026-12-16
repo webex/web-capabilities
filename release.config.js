@@ -15,7 +15,14 @@
  */
 
 module.exports = {
-  branches: ['main'],
+  branches: [
+    'main',
+    {
+      name: 'antsukan/web-capabilities-trusted-publishing-test',
+      prerelease: 'trusted-publishing',
+      channel: 'trusted-publishing-test',
+    },
+  ],
   plugins: [
     '@semantic-release/commit-analyzer',
     '@semantic-release/release-notes-generator',

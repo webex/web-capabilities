@@ -1,9 +1,8 @@
-name: Release
+name: Validate npm Trusted Publishing
 
+# Test-only workflow. Do not merge this branch.
 on:
-  push:
-    branches:
-      - main
+  workflow_dispatch:
 
 permissions: {}
 
@@ -14,6 +13,9 @@ concurrency:
 jobs:
   validate-and-build:
     name: Lint, Test & Build
+    if: >-
+      github.repository == 'webex/web-capabilities' &&
+      github.ref == 'refs/heads/antsukan/web-capabilities-trusted-publishing-test'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
