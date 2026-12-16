@@ -28,7 +28,7 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
 ## Release
 
 - semantic-release runs on pushes to `main`. Conventional Commits determine whether it publishes and which version increment applies.
-- The package publishes to the public npm registry through npm Trusted Publishing. The npm registration is tied to `webex/web-capabilities`, `npm-publish.yml`, and the `npm-publish` environment. Restrict that environment to `main` in GitHub settings.
+- The package publishes to the public npm registry through npm Trusted Publishing. The npm registration is tied to `webex/web-capabilities`, `npm-publish.yml`, and the `npm-publish` environment.
 - The `validate-and-build` job runs the pull request checks with read-only permissions and no publish credentials, then uploads `dist/`.
 - The `release` job runs on a GitHub-hosted runner because npm does not support Trusted Publishing on self-hosted runners. It requests `id-token: write`, installs dependencies with `--ignore-scripts`, downloads `dist/` without rebuilding, and runs `yarn release`.
 - The release commit includes the updated changelog and package manifest, plus any lockfile changes.
