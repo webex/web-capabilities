@@ -30,7 +30,7 @@ description: Use when reviewing checks, builds, bundled worker source, maintaine
 - semantic-release runs on pushes to `main`.
 - The next version is derived from Conventional Commit types on merged commits.
 - The workflow publishes to the public npm registry through npm Trusted Publishing (GitHub OIDC).
-  The npm trusted publisher is bound to the `webex/web-capabilities` repository, the `npm-publish.yml` workflow file, and the `npm-publish` environment.
+  The npm trusted publisher is bound to the `webex/web-capabilities` repository, the `release.yaml` workflow file, and the `npm-publish` environment.
 - The `validate-and-build` job runs lint, tests, and build on a GitHub-hosted runner with read-only permissions and no publish credentials, then uploads `dist/` as an artifact.
 - The `release` job runs on a GitHub-hosted runner because npm does not support Trusted Publishing on self-hosted runners.
   It requests `id-token: write`, installs dependencies with `--ignore-scripts`, downloads the `dist/` artifact without rebuilding, and runs `yarn release`.
