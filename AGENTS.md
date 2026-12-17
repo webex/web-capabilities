@@ -60,7 +60,7 @@ The curated knowledge base under `docs/knowledge-base/` documents architecture a
 
 ## Setup
 
-Use a Node version that satisfies `package.json` `engines.node` and the Yarn version pinned by `package.json`. GitHub Actions workflows use Node 22.
+Use the Node version in `.nvmrc` for local parity with GitHub Actions and the Yarn version pinned by `package.json`.
 
 ```bash
 yarn install --frozen-lockfile
@@ -150,9 +150,7 @@ Path-scoped detail lives in [.github/instructions/code-review.instructions.md](.
   `yarn test:prettier`, `yarn test:spelling`, `yarn transpile:validate`, `yarn build`, and
   `yarn test:coverage` in GitHub Actions.
 - The aggregate `yarn test` command does not include `yarn transpile:validate`.
-- Pushes to `main` repeat the pull-request validation commands before invoking semantic-release.
-- semantic-release analyzes Conventional Commits, publishes the public npm package, updates the changelog and package metadata, and commits configured release assets.
-- Do not run semantic-release or publish locally unless the user explicitly requests a coordinated release.
+- The release workflow checks and builds the package. A separate job publishes that build on `main` through npm Trusted Publishing.
 
 Path-scoped detail lives in [.github/instructions/ci-cd.instructions.md](.github/instructions/ci-cd.instructions.md).
 
