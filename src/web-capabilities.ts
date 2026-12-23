@@ -100,6 +100,9 @@ export class WebCapabilities {
   static isCapableOfReceivingVideoCodec(
     mimeType: RTCRtpCodecCapability['mimeType']
   ): CapabilityState {
+    if (typeof RTCRtpReceiver === 'undefined') {
+      return CapabilityState.NOT_CAPABLE;
+    }
     const codecs = RTCRtpReceiver.getCapabilities('video')?.codecs || [];
     return codecs.some((codec) => codec.mimeType === mimeType)
       ? CapabilityState.CAPABLE
@@ -112,6 +115,9 @@ export class WebCapabilities {
    * @returns A {@link CapabilityState}.
    */
   static supportsEncodedStreamTransforms(): CapabilityState {
+    if (typeof window === 'undefined') {
+      return CapabilityState.NOT_CAPABLE;
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return (window as any).RTCRtpScriptTransform && WebCapabilities.supportsTransformAttribute()
       ? CapabilityState.CAPABLE
@@ -126,6 +132,9 @@ export class WebCapabilities {
    * @returns A {@link CapabilityState}.
    */
   static supportsSFrameTransform(): CapabilityState {
+    if (typeof window === 'undefined') {
+      return CapabilityState.NOT_CAPABLE;
+    }
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const { RTCRtpSFrameEncryptor, RTCRtpSFrameDecryptor } = window as any;
 
@@ -144,7 +153,8 @@ export class WebCapabilities {
    */
   private static supportsTransformAttribute(): boolean {
     return Boolean(
-      window.RTCRtpSender &&
+      typeof window !== 'undefined' &&
+        window.RTCRtpSender &&
         'transform' in RTCRtpSender.prototype &&
         window.RTCRtpReceiver &&
         'transform' in RTCRtpReceiver.prototype

@@ -81,7 +81,8 @@ class PressureObserverHelper extends EventEmitter {
   constructor() {
     super();
 
-    const PressureObserverConstructor = window.PressureObserver;
+    const PressureObserverConstructor =
+      typeof window !== 'undefined' ? window.PressureObserver : undefined;
 
     if (!PressureObserverConstructor || !PressureObserverHelper.isComputePressureAllowed()) {
       return;
@@ -130,7 +131,7 @@ class PressureObserverHelper extends EventEmitter {
    * @returns True if the Compute Pressure API is supported, false otherwise.
    */
   static isPressureObserverSupported(): boolean {
-    return typeof window.PressureObserver === 'function';
+    return typeof window !== 'undefined' && typeof window.PressureObserver === 'function';
   }
 
   /**
@@ -139,6 +140,10 @@ class PressureObserverHelper extends EventEmitter {
    * @returns True when allowed or when the policy API is unavailable.
    */
   private static isComputePressureAllowed(): boolean {
+    if (typeof document === 'undefined') {
+      return false;
+    }
+
     const policyDocument = document as DocumentWithPermissionsPolicy;
     const policy = policyDocument.permissionsPolicy ?? policyDocument.featurePolicy;
 
@@ -222,6 +227,6 @@ export class SystemInfo {
    * @returns The number of logical CPU cores, or undefined if not available.
    */
   static getNumLogicalCores(): number | undefined {
-    return navigator.hardwareConcurrency;
+    return typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : undefined;
   }
 }
