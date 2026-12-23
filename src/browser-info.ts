@@ -21,9 +21,38 @@ export enum OSName {
 
 /**
  * A class that retrieves and checks certain information about the browser.
+ *
+ * Outside a browser (for example when imported in Node), details are empty and checks return false.
  */
 export class BrowserInfo {
-  private static browser = Bowser.getParser(window.navigator.userAgent);
+  private static browser?: Bowser.Parser.Parser;
+
+  /**
+   * Gets the user agent parser, creating it on first use so that importing this module does not
+   * require browser globals.
+   *
+   * @returns The parser, or undefined when no user agent is available.
+   */
+  private static getParser(): Bowser.Parser.Parser | undefined {
+    if (!this.browser && typeof navigator !== 'undefined' && navigator.userAgent) {
+      this.browser = Bowser.getParser(navigator.userAgent);
+    }
+    return this.browser;
+  }
+
+  /**
+   * Checks the current browser version against a bowser version condition.
+   *
+   * @param condition - Version condition, such as `>=118`.
+   * @returns True if the condition is satisfied, false otherwise.
+   */
+  private static satisfiesVersion(condition: string): boolean {
+    const parser = this.getParser();
+    if (!parser) {
+      return false;
+    }
+    return parser.satisfies({ [parser.getBrowserName()]: condition }) === true;
+  }
 
   /**
    * Get details about the browser, including name and version.
@@ -31,7 +60,7 @@ export class BrowserInfo {
    * @returns Browser details.
    */
   static getBrowserDetails(): Bowser.Parser.BrowserDetails {
-    return this.browser.getBrowser();
+    return this.getParser()?.getBrowser() ?? {};
   }
 
   /**
@@ -40,7 +69,7 @@ export class BrowserInfo {
    * @returns OS details.
    */
   static getOSDetails(): Bowser.Parser.OSDetails {
-    return this.browser.getOS();
+    return this.getParser()?.getOS() ?? {};
   }
 
   /**
@@ -49,7 +78,7 @@ export class BrowserInfo {
    * @returns Platform details.
    */
   static getPlatformDetails(): Bowser.Parser.PlatformDetails {
-    return this.browser.getPlatform();
+    return this.getParser()?.getPlatform() ?? {};
   }
 
   /**
@@ -58,7 +87,7 @@ export class BrowserInfo {
    * @returns Engine details.
    */
   static getEngineDetails(): Bowser.Parser.EngineDetails {
-    return this.browser.getEngine();
+    return this.getParser()?.getEngine() ?? {};
   }
 
   /**
@@ -67,7 +96,7 @@ export class BrowserInfo {
    * @returns True if Chrome, false otherwise.
    */
   static isChrome(): boolean {
-    return this.browser.getBrowserName() === BrowserName.CHROME;
+    return this.getParser()?.getBrowserName() === BrowserName.CHROME;
   }
 
   /**
@@ -76,7 +105,7 @@ export class BrowserInfo {
    * @returns True if Firefox, false otherwise.
    */
   static isFirefox(): boolean {
-    return this.browser.getBrowserName() === BrowserName.FIREFOX;
+    return this.getParser()?.getBrowserName() === BrowserName.FIREFOX;
   }
 
   /**
@@ -85,7 +114,7 @@ export class BrowserInfo {
    * @returns True if Edge, false otherwise.
    */
   static isEdge(): boolean {
-    return this.browser.getBrowserName() === BrowserName.EDGE;
+    return this.getParser()?.getBrowserName() === BrowserName.EDGE;
   }
 
   /**
@@ -94,7 +123,7 @@ export class BrowserInfo {
    * @returns True if Safari, false otherwise.
    */
   static isSafari(): boolean {
-    return this.browser.getBrowserName() === BrowserName.SAFARI;
+    return this.getParser()?.getBrowserName() === BrowserName.SAFARI;
   }
 
   /**
@@ -103,7 +132,7 @@ export class BrowserInfo {
    * @returns True if Windows, false otherwise.
    */
   static isWindows(): boolean {
-    return this.browser.getOSName() === OSName.WINDOWS;
+    return this.getParser()?.getOSName() === OSName.WINDOWS;
   }
 
   /**
@@ -112,7 +141,7 @@ export class BrowserInfo {
    * @returns True if Mac, false otherwise.
    */
   static isMac(): boolean {
-    return this.browser.getOSName() === OSName.MAC;
+    return this.getParser()?.getOSName() === OSName.MAC;
   }
 
   /**
@@ -121,7 +150,7 @@ export class BrowserInfo {
    * @returns True if Linux, false otherwise.
    */
   static isLinux(): boolean {
-    return this.browser.getOSName() === OSName.LINUX;
+    return this.getParser()?.getOSName() === OSName.LINUX;
   }
 
   /**
@@ -131,9 +160,7 @@ export class BrowserInfo {
    * @returns True if greater than, false otherwise.
    */
   static isVersionGreaterThan(version: string): boolean {
-    const browserName = this.browser.getBrowserName();
-    const checkTree = { [browserName]: `>${version}` };
-    return this.browser.satisfies(checkTree) as boolean;
+    return this.satisfiesVersion(`>${version}`);
   }
 
   /**
@@ -143,9 +170,7 @@ export class BrowserInfo {
    * @returns True if greater than or equal to, false otherwise.
    */
   static isVersionGreaterThanOrEqualTo(version: string): boolean {
-    const browserName = this.browser.getBrowserName();
-    const checkTree = { [browserName]: `>=${version}` };
-    return this.browser.satisfies(checkTree) as boolean;
+    return this.satisfiesVersion(`>=${version}`);
   }
 
   /**
@@ -155,9 +180,7 @@ export class BrowserInfo {
    * @returns True if less than, false otherwise.
    */
   static isVersionLessThan(version: string): boolean {
-    const browserName = this.browser.getBrowserName();
-    const checkTree = { [browserName]: `<${version}` };
-    return this.browser.satisfies(checkTree) as boolean;
+    return this.satisfiesVersion(`<${version}`);
   }
 
   /**
@@ -167,9 +190,7 @@ export class BrowserInfo {
    * @returns True if less than or equal to, false otherwise.
    */
   static isVersionLessThanOrEqualTo(version: string): boolean {
-    const browserName = this.browser.getBrowserName();
-    const checkTree = { [browserName]: `<=${version}` };
-    return this.browser.satisfies(checkTree) as boolean;
+    return this.satisfiesVersion(`<=${version}`);
   }
 
   /**
@@ -179,8 +200,6 @@ export class BrowserInfo {
    * @returns True if is sub-version of, false otherwise.
    */
   static isSubVersionOf(version: string): boolean {
-    const browserName = this.browser.getBrowserName();
-    const checkTree = { [browserName]: `~${version}` };
-    return this.browser.satisfies(checkTree) as boolean;
+    return this.satisfiesVersion(`~${version}`);
   }
 }

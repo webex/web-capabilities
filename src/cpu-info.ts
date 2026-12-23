@@ -10,6 +10,6 @@ export class CpuInfo {
    * @returns The number of logical CPU cores, or undefined if not available.
    */
   static getNumLogicalCores(): number | undefined {
-    return navigator.hardwareConcurrency;
+    return typeof navigator !== 'undefined' ? navigator.hardwareConcurrency : undefined;
   }
 }
